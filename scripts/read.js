@@ -131,3 +131,48 @@ async function addComment(){
         clearText();
     });
 }
+
+const commentCount = 10; 
+let printComment = "";
+
+async function getComments() {
+    try {
+        const doc = await db.collection("comments").doc(bookID).collection("items").get();
+        const favs = doc.docs.map((doc) => ({
+            ...doc.data(),
+        }));
+        
+        for(let i = 0;i<favs.length;i++){
+            const comment = favs[i];
+            const cmtUid = comment.uid;
+            const doc = await db.collection("users").doc(cmtUid).get();
+            const cmtData = doc.data();
+            
+            const cmtName = cmtData.name;
+            const cmtAvatarLetter = cmtData.name[0];
+            const cmtText = comment.text;
+            console.log(cmtText);
+
+            printComment += 
+            `
+                <div class="comment-container">
+                    <button class="comment-avatar" onclick="avaclick()">
+                        ${cmtAvatarLetter}
+                    </button>
+
+                    <div class="comment">
+                        <a href="">${cmtName}</a>
+                        <p class="comment-text">
+                            ${cmtText}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+        document.querySelector(".all-comments").innerHTML = printComment;
+
+    }catch(error) {
+        console.error(error);
+    }
+}
+getComments()
