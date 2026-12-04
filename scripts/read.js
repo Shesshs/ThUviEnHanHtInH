@@ -185,7 +185,18 @@ async function getComments() {
         console.error(error);
     }
 }
-getComments()
+//getComments()
+
+function showUtils(btn) {
+    const comment = btn.closest(".comment");
+    const utilsBox = comment?.querySelector(".comment-utils");
+
+    utilsBox.style.display = utilsBox.style.display === "flex" ? "none" : "flex";
+}
 //load commenter avatar
-const ava = await db.collection("users").doc(uid).get();
-document.getElementsByClassName("comment-avatar")[0].innerHTML = ava.name[0];
+async function loadCommenterAva() {
+    const accAva = await db.collection("users").doc(uid).get();
+    const ava = accAva.data();
+    document.getElementsByClassName("avatar")[0].textContent = ava.name[0];
+}
+loadCommenterAva();
