@@ -114,6 +114,7 @@ ta.addEventListener('blur', () => {
 
 function clearText(){
     ta.value = "";
+    ta.style.height = 'auto';
     cmtButtons.style.display = 'none';
     ta.focus();
 }
@@ -129,19 +130,25 @@ async function addComment(){
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
         clearText();
+        getComments();
     });
 }
 
 const commentCount = 10; 
-let printComment = "";
-
+function escapeHTML(s) {
+    return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
 async function getComments() {
     try {
-        const doc = await db.collection("comments").doc(bookID).collection("items").get();
+        const doc = await db.collection("comments").doc(bookID).collection("items").orderBy("createdAt","desc").get();
         const favs = doc.docs.map((doc) => ({
             ...doc.data(),
         }));
-        
+        let printComment = "";
         for(let i = 0;i<favs.length;i++){
             const comment = favs[i];
             const cmtUid = comment.uid;
@@ -150,7 +157,9 @@ async function getComments() {
             
             const cmtName = cmtData.name;
             const cmtAvatarLetter = cmtData.name[0];
-            const cmtText = comment.text;
+
+            
+            const cmtText = escapeHTML(comment.text).replace(/\n/g, "<br>");
             console.log(cmtText);
 
             printComment += 
@@ -170,9 +179,13 @@ async function getComments() {
             `;
         }
         document.querySelector(".all-comments").innerHTML = printComment;
+        document.getElementById("numbers").innerHTML = String(favs.length)+" Comments";
 
     }catch(error) {
         console.error(error);
     }
 }
 getComments()
+//load commenter avatar
+const ava = await db.collection("users").doc(uid).get();
+document.getElementsByClassName("comment-avatar")[0].innerHTML = ava.name[0];

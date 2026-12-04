@@ -98,8 +98,10 @@ firebase.auth().onAuthStateChanged((user) => {
     localStorage.removeItem("uid");
     logged = false;
     console.log("Chưa đăng nhập");
-    if (!window.location.pathname.endsWith('login.html')) {
-      window.location.href = "login.html";
+    
+    const path = window.location.pathname;
+    if (!path.endsWith('login.html') && !path.endsWith('register.html')) {
+      window.location.href = 'login.html';
     }
   }
 });
