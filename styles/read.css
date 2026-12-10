@@ -118,7 +118,7 @@ iframe{
     overflow: hidden;      /* hide the scrollbar since we auto-grow */
 
     height: 37px;
-    font-size: 24px;
+    font-size: 24px !important;
     width: 35vw;
     border: none;
     border-bottom: 1px solid gray;
@@ -145,7 +145,7 @@ iframe{
     height: 32px;
     width: 32px;
     border: none;
-    background-color: #a3a3a3;
+    background-color: #a3a3a3 !important;
     color: white;
     font-size: 20px;
 }
@@ -159,10 +159,12 @@ iframe{
     gap: 16px;
 }
 .comment-functions{
-    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
+}
+.comment-others{
+    position: relative;
 }
 .comment a{
     text-decoration: none;
@@ -183,23 +185,23 @@ iframe{
 }
 .comment-utils{
     position: absolute;
-    top: 32px;
-    right: calc(35.35px - 119.28px + 6px);
-    /*
-    35.35:ellipses.w(+padding)
-    119.28:utils.w(+padding,+margin)
-    6:utils.margin
-    */
+    z-index: 9999;
+    margin-top: 8px;
     background-color: #dfdfdf;
     border-radius: 8px;
     display: none;
     flex-direction: column;
 }
 .comment-utils button{
-    margin: 6px;
+    padding: 8px 14px;
     font-size: 20px;
     display: inline-flex;
     gap: 12px;
+    border-radius: 0;
+}
+.comment-utils button:hover{
+    background-color: #a3a3a3;
+    border-radius: inherit;
 }
 .comment-text{
     font-size: 20px;
@@ -216,4 +218,44 @@ iframe{
     font-size: 26px;
     font-weight: 530;
     color: white;
+}
+#reply-comment{
+    resize: none;       
+    overflow: hidden;    
+
+    height: 37px;
+    font-size: 24px !important;
+    width: 35vw;
+    border: none;
+    border-bottom: 1px solid gray;
+    line-height: 1.3;
+}
+#reply-comment{
+    outline: none;
+}
+.actions,.likes,.dislikes{
+    display: flex;
+    align-items: center;
+}
+.actions{
+    margin-top: 4px;
+    gap: 20px;
+}
+.actions{
+    padding-right: -6px;
+}
+.dislikes button{
+    padding: 6px !important;
+    margin-top: 4px;
+}
+.likes button{
+    padding: 6px;
+}
+.reply{
+    font-weight: 600;
+    background-color: #dfdfdf !important;
+    padding: 6px 12px !important;
+}
+.reply:hover{
+    background-color: #a3a3a3 !important;
 }

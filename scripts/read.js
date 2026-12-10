@@ -11,7 +11,6 @@ function recent() {
     hisRef.set({
         timeAdd: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
-        likeButton.classList.add("anim");
 
         db.collection("recently").doc(uid).collection("items")
             .orderBy("timeAdd", "desc")
@@ -127,6 +126,8 @@ async function addComment(){
     await cmtRef.add({
         uid: uid,
         text: text,
+        likes: 0,
+        dislikes: 0,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
         clearText();
@@ -145,54 +146,191 @@ function escapeHTML(s) {
 async function getComments() {
     try {
         const doc = await db.collection("comments").doc(bookID).collection("items").orderBy("createdAt","desc").get();
-        const favs = doc.docs.map((doc) => ({
+        const allCmts = doc.docs.map((doc) => ({
+            id: doc.id,
             ...doc.data(),
         }));
         let printComment = "";
-        for(let i = 0;i<favs.length;i++){
-            const comment = favs[i];
+        console.log(allCmts);
+        for(let i = 0;i<allCmts.length;i++){
+            const comment = allCmts[i];
             const cmtUid = comment.uid;
             const doc = await db.collection("users").doc(cmtUid).get();
             const cmtData = doc.data();
             
             const cmtName = cmtData.name;
             const cmtAvatarLetter = cmtData.name[0];
-
+            const cmtId = comment.id;
+            const cmterId = comment.uid;
             
             const cmtText = escapeHTML(comment.text).replace(/\n/g, "<br>");
-            console.log(cmtText);
+            console.log(cmtId);
+
+            const isYou = (cmterId === uid); 
+
+            const likesCount = comment.likes;
+            const likeRef = db.collection("comments").doc(bookID).collection("items").doc(cmtId).collection("likes").doc(uid);
+            const isLiked = (await likeRef.get()).exists;
+            console.log(isLiked);
+
+            const dislikesCount = comment.dislikes;
 
             printComment += 
             `
-                <div class="comment-container">
-                    <button class="comment-avatar" onclick="avaclick()">
-                        ${cmtAvatarLetter}
-                    </button>
-
+                <div class="comment-container" data-uid="${cmtId}">
+                    <button class="comment-avatar" onclick="avaclick()">${cmtAvatarLetter}</button>
                     <div class="comment">
-                        <a href="">${cmtName}</a>
+
+                        <div class="comment-functions">
+                            <a href="">${cmtName}</a>
+                            <div class="comment-others">
+                                <span><button onclick="showUtils(this)">
+                                    <i class="fa-solid fa-ellipsis"></i>
+                                </button></span>
+                                <div class="comment-utils">
+                                    ${isYou ? "" : `<button><i class="fa-solid fa-flag"></i>Report</button>`}
+                                    ${!isYou ? "" : `<button onclick="editComment(this)"><i class="fa-solid fa-pen"></i>Edit</button>
+                                    <button onclick="deleteComment(this)"><i class="fa-solid fa-trash"></i>Delete</button>`}
+                                </div>
+                            </div>
+                        </div>
+
                         <p class="comment-text">
                             ${cmtText}
                         </p>
+                        <div class="actions">
+                            <div class="likes">
+                                <button onclick="like(this)">
+                                    <i class="fa-regular fa-thumbs-up ${!isLiked ? "" : `fa-solid`}"></i>
+                                </button>
+                                <p class="likes-count">${likesCount}</p>
+                            </div>
+                            <div class="dislikes">
+                                <button onclick="dislike(this)"><i class="fa-regular fa-thumbs-down"></i></button>
+                                <p class="likes-count">${dislikesCount}</p>
+                            </div>
+                            
+                            <button class="reply">Reply</button>
+                        </div>
                     </div>
                 </div>
             `;
         }
         document.querySelector(".all-comments").innerHTML = printComment;
-        document.getElementById("numbers").innerHTML = String(favs.length)+" Comments";
+        document.getElementById("numbers").innerHTML = String(allCmts.length)+" Comments";
+
+
 
     }catch(error) {
         console.error(error);
     }
 }
-//getComments()
-
+getComments()
+//#region utils
 function showUtils(btn) {
     const comment = btn.closest(".comment");
-    const utilsBox = comment?.querySelector(".comment-utils");
-
-    utilsBox.style.display = utilsBox.style.display === "flex" ? "none" : "flex";
+    const utilsBox = comment.querySelector(".comment-utils");
+    const opening = utilsBox.style.display === "flex";
+    document.querySelectorAll('.comment-utils').forEach(u => {
+        u.style.display = 'none';
+    });
+    if (!opening) utilsBox.style.display = "flex";
 }
+async function deleteComment(btn) {
+    const commentId = btn.closest('.comment-container').dataset.uid;
+    try {
+        const doc = await db.collection("comments").doc(bookID).collection("items").doc(commentId).delete();
+        getComments();
+        
+
+    }catch(error) {
+        console.error(error);
+    }
+}
+async function editComment(btn) {
+    const comment = btn.closest('.comment');
+    const rawText = comment.querySelector('.comment-text');
+    const commentId = btn.closest('.comment-container').dataset.uid;
+    
+    document.querySelectorAll('.comment-utils').forEach(u => {
+        u.style.display = 'none';
+    });
+
+    let ogText;
+    try {
+        const doc = await db.collection("comments").doc(bookID).collection("items").doc(commentId).get();
+        ogText = doc.data().text;
+    } catch (error) {
+        console.error(error);
+        return;
+    }
+
+    const replaceEdit = document.createElement('div');
+    replaceEdit.className = 'comment-edit';
+    replaceEdit.innerHTML = `
+        <textarea rows="1" id="reply-comment"></textarea>
+        <div class="user-comment-buttons" style="display:flex">
+            <button class="clear"><i class="fa-solid fa-xmark"></i></button>
+            <button class="send">Save</button>
+        </div>
+    `;
+
+    const editTa = replaceEdit.querySelector('textarea');
+    editTa.value = ogText;
+    editTa.style.width = '75vw';
+
+    rawText.replaceWith(replaceEdit);
+
+    const grow = () => {
+        editTa.style.height = 'auto';
+        editTa.style.height = editTa.scrollHeight + 'px';
+    };
+    editTa.addEventListener('input', grow);
+    grow();
+
+    editTa.focus();
+    //cancel edit
+    replaceEdit.querySelector('.clear').onclick = () => replaceEdit.replaceWith(rawText);
+    //save edit
+    replaceEdit.querySelector('.send').onclick = async () => {
+        const newText = editTa.value.trim();
+        if (!newText || newText == rawText.innerHTML.trim()){
+            replaceEdit.replaceWith(rawText);
+            return;
+        }
+        try {
+            await db.collection("comments").doc(bookID).collection("items").doc(commentId).update({text: newText});
+            getComments();
+        } catch (error) {
+            console.error(error);
+        }
+    };
+}
+
+//#endregion
+//#region like/dislike/reply
+async function like(btn){
+    const icon = btn.querySelector('i');
+    const liked = icon.classList.toggle('fa-solid');
+
+    const commentId = btn.closest('.comment-container').dataset.uid;
+    const likeRef = db.collection("comments").doc(bookID).collection("items").doc(commentId).collection("likes").doc(uid);
+    if (liked){
+        await likeRef.set({
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        console.log("liked");
+    }else{
+        await likeRef.delete();
+        console.log("unliked");
+    }
+}
+function dislike(btn){
+    const comment = btn.closest('.comment');
+    const commentId = btn.closest('.comment-container').dataset.uid;
+    console.log(commentId);
+}
+//#endregion
 //load commenter avatar
 async function loadCommenterAva() {
     const accAva = await db.collection("users").doc(uid).get();

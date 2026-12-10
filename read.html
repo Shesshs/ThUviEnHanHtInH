@@ -46,25 +46,39 @@
     </div>
 
     <div class="all-comments">
-        <div class="comment-container">
+        <div class="comment-container" data-uid="TESTUID">
             <button class="comment-avatar" onclick="avaclick()">Z</button>
             <div class="comment">
 
                 <div class="comment-functions">
                     <a href="">NAME</a>
-                    <span><button onclick="showUtils(this)">
-                        <i class="fa-solid fa-ellipsis"></i>
-                    </button></span>
-                    <div class="comment-utils">
-                        <button><i class="fa-solid fa-flag"></i>Report</button>
-                        <button><i class="fa-solid fa-pen"></i>Edit</button>
-                        <button><i class="fa-solid fa-trash"></i>Delete</button>
+                    <div class="comment-others">
+                        <span><button onclick="showUtils(this)">
+                            <i class="fa-solid fa-ellipsis"></i>
+                        </button></span>
+                        <div class="comment-utils">
+                            <button><i class="fa-solid fa-flag"></i>Report</button>
+                            <button onclick="editComment(this)"><i class="fa-solid fa-pen"></i>Edit</button>
+                            <button onclick="deleteComment(this)"><i class="fa-solid fa-trash"></i>Delete</button>
+                        </div>
                     </div>
                 </div>
 
                 <p class="comment-text">
                     booky
                 </p>
+                <div class="actions">
+                    <div class="likes">
+                        <button onclick="like(this)"><i class="fa-regular fa-thumbs-up"></i></button>
+                        <p class="likes-count">67</p>
+                    </div>
+                    <div class="dislikes">
+                        <button onclick="dislike(this)"><i class="fa-regular fa-thumbs-down"></i></button>
+                        <p class="likes-count">12</p>
+                    </div>
+                    
+                    <button class="reply">Reply</button>
+                </div>
             </div>
             
         </div>
