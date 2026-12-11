@@ -24,7 +24,7 @@
     background-color: rgb(0, 119, 255);
 }
 .book-info{
-    padding: 24px;
+    padding: 69px 24px 24px 24px;
     display: flex;
 }
 .book-info-texts{

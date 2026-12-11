@@ -5,6 +5,9 @@
     box-sizing: border-box;
     font-family: Arial, Helvetica, sans-serif;
 }
+iframe{
+    padding-top: 69px;
+}
 button{
     border: none;
 }
@@ -79,7 +82,7 @@ iframe{
     position: absolute;
     padding: 16px;
     width: 100%;
-    background-color: white;
+    background-color: black;
     z-index: 2;
 }
 .comments-header{
@@ -103,8 +106,6 @@ iframe{
     font-weight: 530;
     color: white;
 }
-.avatar:hover,
-.comment-avatar:hover,
 .user-comment-buttons button:hover{
     cursor: pointer;
     outline: 3px solid black;

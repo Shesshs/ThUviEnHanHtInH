@@ -126,8 +126,6 @@ async function addComment(){
     await cmtRef.add({
         uid: uid,
         text: text,
-        likes: 0,
-        dislikes: 0,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(() => {
         clearText();
@@ -172,12 +170,14 @@ async function getComments() {
             const likesCount = (await likeRef.get()).size;
             const isLiked = (await likeRef.doc(uid).get()).exists;
 
-            const dislikesCount = comment.dislikes;
+            const dislikeRef = db.collection("comments").doc(bookID).collection("items").doc(cmtId).collection("dislikes");
+            const dislikesCount = (await dislikeRef.get()).size;
+            const isDisliked = (await dislikeRef.doc(uid).get()).exists;
 
             printComment += 
             `
                 <div class="comment-container" data-uid="${cmtId}">
-                    <button class="comment-avatar" onclick="avaclick()">${cmtAvatarLetter}</button>
+                    <button class="comment-avatar">${cmtAvatarLetter}</button>
                     <div class="comment">
 
                         <div class="comment-functions">
@@ -205,8 +205,10 @@ async function getComments() {
                                 <p class="likes-count">${likesCount}</p>
                             </div>
                             <div class="dislikes">
-                                <button onclick="dislike(this)"><i class="fa-regular fa-thumbs-down"></i></button>
-                                <p class="likes-count">${dislikesCount}</p>
+                                <button onclick="dislike(this)">
+                                    <i class="fa-regular fa-thumbs-down ${!isDisliked ? "" : `fa-solid`}"></i>
+                                </button>
+                                <p class="dislikes-count">${dislikesCount}</p>
                             </div>
                             
                             <button class="reply">Reply</button>
@@ -331,10 +333,28 @@ async function like(btn){
         console.log("unliked");
     }
 }
-function dislike(btn){
-    const comment = btn.closest('.comment');
+async function dislike(btn){
+    const dislikeParent = btn.closest(".dislikes");
+    const disicon = dislikeParent.querySelector('i');
+    const disliked = disicon.classList.toggle('fa-solid');
+
+    const dislikeCountRef = dislikeParent.querySelector(".dislikes-count");
+    let dislikeCount = Number(dislikeCountRef.textContent);
+    console.log(dislikeCount);
+
     const commentId = btn.closest('.comment-container').dataset.uid;
-    console.log(commentId);
+    const dislikeRef = db.collection("comments").doc(bookID).collection("items").doc(commentId).collection("dislikes").doc(uid);
+    if (disliked){
+        dislikeCountRef.innerHTML = dislikeCount + 1;
+        await dislikeRef.set({
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        console.log("disliked");
+    }else{
+        dislikeCountRef.innerHTML = dislikeCount - 1;
+        await dislikeRef.delete();
+        console.log("undisliked");
+    }
 }
 //#endregion
 //load commenter avatar

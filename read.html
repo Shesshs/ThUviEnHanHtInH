@@ -11,11 +11,12 @@
     />
 </head>
 <body>
-    <a href="index.html" style="text-decoration: none;"><div class="logo" style="font-size: 32px; font-weight: 600;">
-                <span style="color:lime">Gaia</span>
-                <span style="color:rgb(129, 0, 146)">Library</span>
-            </div>
-        </a>
+    <a href="index.html" style="text-decoration: none; position: fixed; width: 100vw; z-index: 9999;">
+        <div class="logo" style="font-size: 32px; font-weight: 600;">
+            <span style="color:lime">Gaia</span>
+            <span style="color:rgb(129, 0, 146)">Library</span>
+        </div>
+    </a>
     <div class="bookread">
         <button class="like" onclick="favourite()">
             <i class="fa-solid fa-heart"></i>
@@ -34,7 +35,7 @@
             <button id="sort">Sorting</button>
         </div>
         <div class="user-comment-container">
-            <button class="avatar" onclick="avaclick()">Z</button>
+            <button class="avatar">Z</button>
             <div class="user-comment-function">
                 <textarea id="user-comment" rows="1" placeholder="Add a comment..."></textarea>
                 <div class="user-comment-buttons">
