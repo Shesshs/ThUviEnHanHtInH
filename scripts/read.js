@@ -168,10 +168,9 @@ async function getComments() {
 
             const isYou = (cmterId === uid); 
 
-            const likesCount = comment.likes;
-            const likeRef = db.collection("comments").doc(bookID).collection("items").doc(cmtId).collection("likes").doc(uid);
-            const isLiked = (await likeRef.get()).exists;
-            console.log(isLiked);
+            const likeRef = db.collection("comments").doc(bookID).collection("items").doc(cmtId).collection("likes");
+            const likesCount = (await likeRef.get()).size;
+            const isLiked = (await likeRef.doc(uid).get()).exists;
 
             const dislikesCount = comment.dislikes;
 
@@ -310,17 +309,24 @@ async function editComment(btn) {
 //#endregion
 //#region like/dislike/reply
 async function like(btn){
-    const icon = btn.querySelector('i');
+    const likeParent = btn.closest(".likes");
+    const icon = likeParent.querySelector('i');
     const liked = icon.classList.toggle('fa-solid');
+
+    const likeCountRef = likeParent.querySelector(".likes-count");
+    let likeCount = Number(likeCountRef.textContent);
+    console.log(likeCount);
 
     const commentId = btn.closest('.comment-container').dataset.uid;
     const likeRef = db.collection("comments").doc(bookID).collection("items").doc(commentId).collection("likes").doc(uid);
     if (liked){
+        likeCountRef.innerHTML = likeCount + 1;
         await likeRef.set({
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         console.log("liked");
     }else{
+        likeCountRef.innerHTML = likeCount - 1;
         await likeRef.delete();
         console.log("unliked");
     }
