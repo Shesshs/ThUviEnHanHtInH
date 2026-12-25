@@ -67,7 +67,7 @@ async function getBooks(link,pagesToFetch,searchN,searchC,searchA){
         const url =
             `${link}${page}` +
             `${search ? `&search=${search}` : ""}` +
-            `${searchC ? `&topic=${encodeURIComponent(searchC)}` : ""}`;
+            `${searchC ? `&topic=${searchC}` : ""}`;
         console.log("FETCH: "+ url);
 
         const res = await fetch(url,{ signal: controller.signal});
@@ -412,10 +412,15 @@ async function getUser(uid) {
   }
 }
 const avatar = document.getElementsByClassName("avatar")[0];
+const avatarImage = document.getElementById("avaimage");
 const nameUser = document.getElementsByClassName("user-basic-info")[0];
 
 getUser(uid).then((account) => {
-  avatar.textContent = account.name[0];
+  if (account.photoURL){
+    avatarImage.src = account.photoURL;
+  }else{
+    avatar.textContent = account.name[0];
+  }
   nameUser.textContent = account.name;
 });
 

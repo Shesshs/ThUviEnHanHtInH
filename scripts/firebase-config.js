@@ -32,9 +32,28 @@ function GGlogin() {
 
       createUserIfNotExist(user);
       localStorage.setItem("uid", JSON.stringify(user.uid));
-      window.location.href = "index.html";
     })
     .catch((err) => console.log(err));
+}
+function createUserIfNotExist(user) {
+  const ref = db.collection("users").doc(user.uid);
+  ref.get().then((doc) => {
+    if (!doc.exists) {
+      ref.set({
+        email: user.email,
+        name: user.displayName || "Anonymous",
+        photoURL: user.photoURL || "",
+        
+      }).then(() => {
+        console.log("son")
+        window.location.href = "index.html";
+        listenUser(user.uid);
+      });
+    } else {
+      listenUser(user.uid);
+      window.location.href = "index.html";
+    }
+  });
 }
 
 // Hàm đăng xuất
@@ -47,24 +66,6 @@ function logout() {
 }
 
 // 3. TẠO USER TRONG DATABASE (Firestore)
-function createUserIfNotExist(user) {
-  const ref = db.collection("users").doc(user.uid);
-  ref.get().then((doc) => {
-    if (!doc.exists) {
-      ref.set({
-        email: user.email,
-        name: user.displayName || "Anonymous",
-        photoURL: user.photoURL || "",
-        
-      }).then(() => {
-        window.location.href = "index.html";
-        listenUser(user.uid);
-      });
-    } else {
-      listenUser(user.uid);
-    }
-  });
-}
 
 
 

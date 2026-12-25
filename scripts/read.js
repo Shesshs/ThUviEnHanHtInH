@@ -3,6 +3,21 @@ const bookID = String(
 );
 
 let thisbook = [];
+fetch("https://gutendex.com/books/" + bookID+"/")
+    .then(res => res.json())
+    .then(found => {
+        thisbook = found;
+        const readerURL =
+            found.formats["text/html"] ||
+            found.formats["text/plain"] ||
+            found.formats["application/epub+zip"];
+
+        document.querySelector("iframe").src = readerURL;
+
+        console.log("Book:", found.title);
+        console.log("Reader:", readerURL);
+    });
+
 const likeButton = document.getElementsByClassName("like")[0];
 const bookmarkButton = document.getElementsByClassName("bookmark")[0];
 
@@ -76,20 +91,6 @@ favRef.get().then((doc) => {
         likeButton.classList.add("anim");
     }
 });
-fetch("https://gutendex.com/books/" + bookID)
-    .then(res => res.json())
-    .then(found => {
-        thisbook = found;
-        const readerURL =
-            found.formats["text/html"] ||
-            found.formats["text/plain"] ||
-            found.formats["application/epub+zip"];
-
-        document.querySelector("iframe").src = readerURL;
-
-        console.log("Book:", found.title);
-        console.log("Reader:", readerURL);
-    });
 
 function back(){
     window.location.href = "book-info.html?id="+bookID;
